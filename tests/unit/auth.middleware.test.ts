@@ -1,0 +1,57 @@
+import type { NextFunction, Request, Response } from 'express';
+import { describe, expect, it, vi } from 'vitest';
+import { HTTP_STATUS } from '../../src/constants/index.js';
+import { AppError } from '../../src/errors/app.error.js';
+import { isPublicRoute, requireAuthUnlessPublic } from '../../src/middlewares/auth.middleware.js';
+
+function createMockRequest(path: string, authorization?: string): Request {
+  return {
+    originalUrl: path,
+    baseUrl: '',
+    path,
+    header: (name: string) => (name.toLowerCase() === 'authorization' ? authorization : undefined),
+  } as unknown as Request;
+}
+
+describe('auth.middleware', () => {
+  it('identifies designated public auth and identity health routes', () => {
+    expect(isPublicRoute('/api/v1/auth/register')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/login/')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/refresh')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/logout')).toBe(true);
+    expect(isPublicRoute('/api/v1/identity/health')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/me')).toBe(false);
+    expect(isPublicRoute('/api/v1/users')).toBe(false);
+  });
+
+  it('allows public authentication endpoints without an Authorization header', () => {
+    const req = createMockRequest('/api/v1/auth/register');
+    const next = vi.fn() as unknown as NextFunction;
+
+    requireAuthUnlessPublic(req, {} as Response, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(next).toHaveBeenCalledWith();
+  });
+
+  it('rejects protected API routes missing a Bearer token with 401 AppError', () => {
+    const req = createMockRequest('/api/v1/users/me');
+    const next = vi.fn() as unknown as NextFunction;
+
+    requireAuthUnlessPublic(req, {} as Response, next);
+
+    expect(next).toHaveBeenCalledTimes(1);
+    const passedErr = (next as ReturnType<typeof vi.fn>).mock.calls[0]?.[0];
+    expect(passedErr).toBeInstanceOf(AppError);
+    expect((passedErr as AppError).statusCode).toBe(HTTP_STATUS.UNAUTHORIZED);
+  });
+
+  it('allows protected API routes when a Bearer token is supplied', () => {
+    const req = createMockRequest('/api/v1/users/me', 'Bearer valid-token');
+    const next = vi.fn() as unknown as NextFunction;
+
+    requireAuthUnlessPublic(req, {} as Response, next);
+
+    expect(next).toHaveBeenCalledWith();
+  });
+});
