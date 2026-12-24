@@ -16,7 +16,11 @@ function createMockRequest(path: string, authorization?: string): Request {
 describe('auth.middleware', () => {
   it('identifies designated public auth and identity health routes', () => {
     expect(isPublicRoute('/api/v1/auth/register')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/verify-otp')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/resend-otp')).toBe(true);
     expect(isPublicRoute('/api/v1/auth/login/')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/forgot-password')).toBe(true);
+    expect(isPublicRoute('/api/v1/auth/reset-password')).toBe(true);
     expect(isPublicRoute('/api/v1/auth/refresh')).toBe(true);
     expect(isPublicRoute('/api/v1/auth/logout')).toBe(true);
     expect(isPublicRoute('/api/v1/identity/health')).toBe(true);

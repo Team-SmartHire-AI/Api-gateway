@@ -75,6 +75,21 @@ test.describe('API Gateway → Identity Service Proxy', () => {
       });
     });
 
+    for (const authPath of [
+      '/api/v1/auth/verify-otp',
+      '/api/v1/auth/resend-otp',
+      '/api/v1/auth/forgot-password',
+      '/api/v1/auth/reset-password',
+    ]) {
+      upstreamApp.post(authPath, (req, res) => {
+        res.status(HTTP_STATUS.OK).json({
+          success: true,
+          message: `Forwarded ${authPath}`,
+          data: req.body,
+        });
+      });
+    }
+
     const upstreamServer = createServer(upstreamApp);
     const upstreamPort = await listenOnEphemeralPort(upstreamServer);
 
@@ -140,6 +155,18 @@ test.describe('API Gateway → Identity Service Proxy', () => {
       });
       expect(registerBody.data.query).toEqual({ source: 'web' });
       expect(registerBody.data.cookieHeader).toBe('sessionHint=abc123');
+
+      for (const pathSuffix of [
+        '/verify-otp',
+        '/resend-otp',
+        '/forgot-password',
+        '/reset-password',
+      ]) {
+        const publicRes = await apiContext.post(`${API_ROUTES.AUTH_PREFIX}${pathSuffix}`, {
+          data: { email: 'jane@example.com' },
+        });
+        expect(publicRes.status()).toBe(HTTP_STATUS.OK);
+      }
 
       // 3. Malformed JSON forwards cleanly to Identity Service parser
       const malformedRes = await apiContext.post(`${API_ROUTES.AUTH_PREFIX}/register`, {
