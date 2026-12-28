@@ -76,6 +76,7 @@ test.describe('API Gateway → Identity Service Proxy', () => {
     });
 
     for (const authPath of [
+      '/api/v1/auth/recruiter-register',
       '/api/v1/auth/verify-otp',
       '/api/v1/auth/resend-otp',
       '/api/v1/auth/forgot-password',
@@ -89,6 +90,26 @@ test.describe('API Gateway → Identity Service Proxy', () => {
         });
       });
     }
+
+    upstreamApp.get('/api/v1/auth/google', (_req, res) => {
+      res.setHeader('Set-Cookie', 'smarthire_google=flow-cookie; HttpOnly; Path=/; SameSite=Lax');
+      res.redirect(302, 'https://accounts.google.com/o/oauth2/v2/auth?state=test');
+    });
+
+    upstreamApp.get('/api/v1/auth/google/callback', (req, res) => {
+      res.setHeader(
+        'Set-Cookie',
+        'refreshToken=oauth-refresh-token; HttpOnly; Path=/api/v1/auth; SameSite=Lax',
+      );
+      res.redirect(
+        302,
+        `http://localhost:5173/?code=${String(req.query['code'] ?? '')}&cookie=${encodeURIComponent(req.headers.cookie ?? '')}`,
+      );
+    });
+
+    upstreamApp.get('/api/v1/auth/github', (_req, res) => {
+      res.redirect(302, 'https://github.com/login/oauth/authorize');
+    });
 
     const upstreamServer = createServer(upstreamApp);
     const upstreamPort = await listenOnEphemeralPort(upstreamServer);
@@ -157,6 +178,7 @@ test.describe('API Gateway → Identity Service Proxy', () => {
       expect(registerBody.data.cookieHeader).toBe('sessionHint=abc123');
 
       for (const pathSuffix of [
+        '/recruiter-register',
         '/verify-otp',
         '/resend-otp',
         '/forgot-password',
@@ -167,6 +189,36 @@ test.describe('API Gateway → Identity Service Proxy', () => {
         });
         expect(publicRes.status()).toBe(HTTP_STATUS.OK);
       }
+
+      const googleStartRes = await apiContext.get(`${API_ROUTES.AUTH_PREFIX}/google`, {
+        maxRedirects: 0,
+      });
+      expect(googleStartRes.status()).toBe(302);
+      expect(googleStartRes.headers()['location']).toBe(
+        'https://accounts.google.com/o/oauth2/v2/auth?state=test',
+      );
+      expect(googleStartRes.headers()['set-cookie']).toContain('smarthire_google=flow-cookie');
+
+      const googleCallbackRes = await apiContext.get(
+        `${API_ROUTES.AUTH_PREFIX}/google/callback?state=abc&code=xyz`,
+        {
+          headers: { Cookie: 'smarthire_google=flow-cookie' },
+          maxRedirects: 0,
+        },
+      );
+      expect(googleCallbackRes.status()).toBe(302);
+      expect(googleCallbackRes.headers()['set-cookie']).toContain(
+        'refreshToken=oauth-refresh-token',
+      );
+      expect(googleCallbackRes.headers()['location']).toContain('code=xyz');
+      expect(googleCallbackRes.headers()['location']).toContain(
+        encodeURIComponent('smarthire_google=flow-cookie'),
+      );
+
+      const githubStartRes = await apiContext.get(`${API_ROUTES.AUTH_PREFIX}/github`, {
+        maxRedirects: 0,
+      });
+      expect(githubStartRes.status()).toBe(302);
 
       // 3. Malformed JSON forwards cleanly to Identity Service parser
       const malformedRes = await apiContext.post(`${API_ROUTES.AUTH_PREFIX}/register`, {

@@ -53,12 +53,21 @@ Public endpoints that do **not** require an `Authorization: Bearer <token>` head
 
 - `GET /health`
 - `GET /api/v1/identity/health`
-- `/api/v1/auth/register`
-- `/api/v1/auth/login`
-- `/api/v1/auth/refresh`
-- `/api/v1/auth/logout`
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/recruiter-register`
+- `POST /api/v1/auth/verify-otp`
+- `POST /api/v1/auth/resend-otp`
+- `POST /api/v1/auth/login`
+- `POST /api/v1/auth/forgot-password`
+- `POST /api/v1/auth/reset-password`
+- `POST /api/v1/auth/refresh`
+- `POST /api/v1/auth/logout`
+- `GET /api/v1/auth/google` and `GET /api/v1/auth/google/callback`
+- `GET /api/v1/auth/github` and `GET /api/v1/auth/github/callback`
 
 Other `/api/v1/*` routes require a Bearer token and return `401 UNAUTHORIZED` when missing.
+
+> **Google OAuth Note:** When routing OAuth callbacks through the API Gateway on port `3000`, set `IDENTITY_ORIGIN=http://localhost:3000` in the Identity Service `.env` so its OAuth redirect URI targets the gateway callback URL.
 
 ---
 

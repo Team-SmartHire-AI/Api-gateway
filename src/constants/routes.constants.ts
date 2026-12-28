@@ -8,6 +8,7 @@ export const API_ROUTES = {
 
 export const PUBLIC_AUTH_ROUTES: readonly string[] = [
   `${API_ROUTES.AUTH_PREFIX}/register`,
+  `${API_ROUTES.AUTH_PREFIX}/recruiter-register`,
   `${API_ROUTES.AUTH_PREFIX}/verify-otp`,
   `${API_ROUTES.AUTH_PREFIX}/resend-otp`,
   `${API_ROUTES.AUTH_PREFIX}/login`,
@@ -15,5 +16,9 @@ export const PUBLIC_AUTH_ROUTES: readonly string[] = [
   `${API_ROUTES.AUTH_PREFIX}/reset-password`,
   `${API_ROUTES.AUTH_PREFIX}/refresh`,
   `${API_ROUTES.AUTH_PREFIX}/logout`,
+  `${API_ROUTES.AUTH_PREFIX}/google`,
+  `${API_ROUTES.AUTH_PREFIX}/google/callback`,
+  `${API_ROUTES.AUTH_PREFIX}/github`,
+  `${API_ROUTES.AUTH_PREFIX}/github/callback`,
   API_ROUTES.IDENTITY_HEALTH,
 ];
