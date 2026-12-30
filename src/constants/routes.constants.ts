@@ -3,10 +3,12 @@ export const API_ROUTES = {
   FAVICON: '/favicon.ico',
   API_V1_PREFIX: '/api/v1',
   AUTH_PREFIX: '/api/v1/auth',
+  ADMIN_PREFIX: '/api/v1/admin',
   IDENTITY_HEALTH: '/api/v1/identity/health',
 } as const;
 
 export const PUBLIC_AUTH_ROUTES: readonly string[] = [
+  `${API_ROUTES.ADMIN_PREFIX}/login`,
   `${API_ROUTES.AUTH_PREFIX}/register`,
   `${API_ROUTES.AUTH_PREFIX}/recruiter-register`,
   `${API_ROUTES.AUTH_PREFIX}/verify-otp`,

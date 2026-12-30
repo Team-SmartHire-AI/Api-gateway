@@ -7,6 +7,7 @@ import { createContainer, type AppContainer } from './container.js';
 import { requireAuthUnlessPublic } from './middlewares/auth.middleware.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
 import {
+  createIdentityAdminProxy,
   createIdentityAuthProxy,
   createIdentityHealthProxy,
 } from './middlewares/identity-proxy.middleware.js';
@@ -44,6 +45,11 @@ export function createApp(container: AppContainer = createContainer()): Express 
     API_ROUTES.AUTH_PREFIX,
     requireAuthUnlessPublic,
     createIdentityAuthProxy(container.identityServiceUrl, container.proxyTimeoutMs),
+  );
+  app.use(
+    API_ROUTES.ADMIN_PREFIX,
+    requireAuthUnlessPublic,
+    createIdentityAdminProxy(container.identityServiceUrl, container.proxyTimeoutMs),
   );
 
   app.use(API_ROUTES.API_V1_PREFIX, requireAuthUnlessPublic);

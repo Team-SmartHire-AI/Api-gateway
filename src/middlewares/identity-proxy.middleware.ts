@@ -119,3 +119,7 @@ export function createIdentityHealthProxy(targetUrl: string, timeoutMs: number):
 export function createIdentityAuthProxy(targetUrl: string, timeoutMs: number): RequestHandler {
   return createServiceProxy(targetUrl, timeoutMs, (path) => `${API_ROUTES.AUTH_PREFIX}${path}`);
 }
+
+export function createIdentityAdminProxy(targetUrl: string, timeoutMs: number): RequestHandler {
+  return createServiceProxy(targetUrl, timeoutMs, (path) => `${API_ROUTES.ADMIN_PREFIX}${path}`);
+}

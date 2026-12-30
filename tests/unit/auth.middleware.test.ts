@@ -28,6 +28,9 @@ describe('auth.middleware', () => {
     expect(isPublicRoute('/api/v1/auth/google/callback')).toBe(true);
     expect(isPublicRoute('/api/v1/auth/github')).toBe(true);
     expect(isPublicRoute('/api/v1/auth/github/callback')).toBe(true);
+    expect(isPublicRoute('/api/v1/admin/login')).toBe(true);
+    expect(isPublicRoute('/api/v1/admin/companies')).toBe(false);
+    expect(isPublicRoute('/api/v1/admin/profile')).toBe(false);
     expect(isPublicRoute('/api/v1/identity/health')).toBe(true);
     expect(isPublicRoute('/api/v1/auth/me')).toBe(false);
     expect(isPublicRoute('/api/v1/users')).toBe(false);

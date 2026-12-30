@@ -111,6 +111,25 @@ test.describe('API Gateway → Identity Service Proxy', () => {
       res.redirect(302, 'https://github.com/login/oauth/authorize');
     });
 
+    upstreamApp.post('/api/v1/admin/login', (req, res) => {
+      res.status(HTTP_STATUS.OK).json({
+        success: true,
+        message: 'Admin logged in',
+        data: { email: req.body?.email ?? null },
+      });
+    });
+
+    upstreamApp.get('/api/v1/admin/companies', (req, res) => {
+      res.status(HTTP_STATUS.OK).json({
+        success: true,
+        message: 'Companies retrieved',
+        data: {
+          authorization: req.header('authorization') ?? null,
+          query: req.query,
+        },
+      });
+    });
+
     const upstreamServer = createServer(upstreamApp);
     const upstreamPort = await listenOnEphemeralPort(upstreamServer);
 
@@ -233,9 +252,32 @@ test.describe('API Gateway → Identity Service Proxy', () => {
       expect(malformedBody.success).toBe(false);
       expect(malformedBody.error.code).toBe(ERROR_CODES.INVALID_JSON);
 
-      // 4. Protected route without token returns 401
+      // 4. Protected routes without token return 401; admin login is public, admin companies forwards Bearer token
       const protectedRes = await apiContext.get(`${API_ROUTES.API_V1_PREFIX}/users/profile`);
       expect(protectedRes.status()).toBe(HTTP_STATUS.UNAUTHORIZED);
+
+      const unauthenticatedAdminCompaniesRes = await apiContext.get(
+        `${API_ROUTES.ADMIN_PREFIX}/companies`,
+      );
+      expect(unauthenticatedAdminCompaniesRes.status()).toBe(HTTP_STATUS.UNAUTHORIZED);
+
+      const adminLoginRes = await apiContext.post(`${API_ROUTES.ADMIN_PREFIX}/login`, {
+        data: { email: 'admin@smarthire.ai', password: 'Password@123456' },
+      });
+      expect(adminLoginRes.status()).toBe(HTTP_STATUS.OK);
+
+      const adminCompaniesRes = await apiContext.get(
+        `${API_ROUTES.ADMIN_PREFIX}/companies?tab=pending`,
+        {
+          headers: { Authorization: 'Bearer admin-jwt-token' },
+        },
+      );
+      expect(adminCompaniesRes.status()).toBe(HTTP_STATUS.OK);
+      const adminCompaniesBody = (await adminCompaniesRes.json()) as {
+        data: { authorization: string | null; query: Record<string, unknown> };
+      };
+      expect(adminCompaniesBody.data.authorization).toBe('Bearer admin-jwt-token');
+      expect(adminCompaniesBody.data.query).toEqual({ tab: 'pending' });
     } finally {
       await apiContext?.dispose();
       await closeServer(gatewayServer);
