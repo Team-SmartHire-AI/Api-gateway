@@ -1,0 +1,110 @@
+import type { ClientRequest, IncomingMessage } from 'node:http';
+import { Socket } from 'node:net';
+import type { Request, RequestHandler, Response } from 'express';
+import { createProxyMiddleware } from 'http-proxy-middleware';
+import { logger } from '../config/logger.js';
+import {
+  ERROR_CODES,
+  HTTP_HEADERS,
+  HTTP_STATUS,
+  LOG_MESSAGES,
+  RESPONSE_MESSAGES,
+} from '../constants/index.js';
+import { sendError } from '../utils/api-response.js';
+import { getSanitizedRequestPath } from '../utils/request.util.js';
+
+interface ProxyNodeError extends Error {
+  code?: string;
+}
+
+const timedOutRequests = new WeakSet<Request>();
+
+function isTimeoutProxyError(err: ProxyNodeError): boolean {
+  const code = err.code ?? '';
+  const msg = err.message.toLowerCase();
+  return (
+    code === 'ETIMEDOUT' ||
+    code === 'ESOCKETTIMEDOUT' ||
+    code === 'ECONNABORTED' ||
+    msg.includes('timeout') ||
+    msg.includes('timed out')
+  );
+}
+
+export function createServiceProxy(
+  targetUrl: string,
+  timeoutMs: number,
+  pathRewrite: (path: string, req: Request) => string,
+  stripCookies = false,
+): RequestHandler {
+  return createProxyMiddleware<Request, Response>({
+    target: targetUrl,
+    changeOrigin: true,
+    proxyTimeout: timeoutMs,
+    xfwd: true,
+    pathRewrite,
+    on: {
+      proxyReq: (proxyReq: ClientRequest, req: Request, res: Response) => {
+        if (stripCookies) proxyReq.removeHeader('cookie');
+        proxyReq.on('timeout', () => {
+          timedOutRequests.add(req);
+        });
+        const requestId = res.locals['requestId'];
+        if (typeof requestId === 'string' && requestId.length > 0) {
+          proxyReq.setHeader(HTTP_HEADERS.REQUEST_ID, requestId);
+        }
+      },
+      proxyRes: (proxyRes: IncomingMessage, _req: Request, res: Response) => {
+        const requestId = res.locals['requestId'];
+        if (
+          typeof requestId === 'string' &&
+          !proxyRes.headers[HTTP_HEADERS.REQUEST_ID.toLowerCase()]
+        ) {
+          res.setHeader(HTTP_HEADERS.REQUEST_ID, requestId);
+        }
+      },
+      error: (err: Error, req: Request, res: Response | Socket) => {
+        const proxyErr = err as ProxyNodeError;
+        const timedOut = timedOutRequests.has(req) || isTimeoutProxyError(proxyErr);
+        const statusCode = timedOut ? HTTP_STATUS.GATEWAY_TIMEOUT : HTTP_STATUS.BAD_GATEWAY;
+        const errorCode = timedOut ? ERROR_CODES.GATEWAY_TIMEOUT : ERROR_CODES.BAD_GATEWAY;
+        const message = timedOut
+          ? RESPONSE_MESSAGES.UPSTREAM_TIMEOUT
+          : RESPONSE_MESSAGES.UPSTREAM_UNAVAILABLE;
+
+        if (res instanceof Socket) {
+          logger.error(
+            {
+              method: req.method,
+              path: getSanitizedRequestPath(req),
+              statusCode,
+              errorCode,
+              upstreamErrorCode: proxyErr.code,
+            },
+            LOG_MESSAGES.UPSTREAM_PROXY_ERROR,
+          );
+          res.destroy();
+          return;
+        }
+
+        logger.error(
+          {
+            requestId: res.locals['requestId'],
+            method: req.method,
+            path: getSanitizedRequestPath(req),
+            statusCode,
+            errorCode,
+            upstreamErrorCode: proxyErr.code,
+          },
+          LOG_MESSAGES.UPSTREAM_PROXY_ERROR,
+        );
+
+        if (res.headersSent) {
+          return;
+        }
+
+        sendError(res, statusCode, message, errorCode);
+      },
+    },
+  });
+}

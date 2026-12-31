@@ -15,6 +15,8 @@ Frontend (http://localhost:5173)
 API Gateway (http://localhost:3000)
         ├── GET /health                → Gateway liveness check
         ├── GET /api/v1/identity/health → Proxy → Identity Service GET /health
+        ├── GET /api/v1/candidate/dashboard → Dashboard-service
+        ├── /api/v1/admin/*            → Proxy → Identity Service
         └── /api/v1/auth/*             → Proxy → Identity Service /api/v1/auth/*
                                                   (http://localhost:3001)
 ```
@@ -58,6 +60,7 @@ Public endpoints that do **not** require an `Authorization: Bearer <token>` head
 - `POST /api/v1/auth/verify-otp`
 - `POST /api/v1/auth/resend-otp`
 - `POST /api/v1/auth/login`
+- `POST /api/v1/admin/login`
 - `POST /api/v1/auth/forgot-password`
 - `POST /api/v1/auth/reset-password`
 - `POST /api/v1/auth/refresh`
@@ -100,3 +103,10 @@ Other `/api/v1/*` routes require a Bearer token and return `401 UNAUTHORIZED` wh
 - `npm run format:check` — Verify Prettier formatting
 - `npm test` — Run Vitest unit tests and Playwright integration tests
 - `npm run build` — Compile production JavaScript to `dist/`
+
+## Candidate dashboard
+
+The gateway proxies authenticated GET requests for `/api/v1/candidate/dashboard`
+to `DASHBOARD_SERVICE_URL` (default `http://127.0.0.1:3006`). The client bearer
+token and request ID are forwarded. Cookies and query parameters are omitted.
+Dashboard-service owns Identity verification, composition and the read model.

@@ -1,3 +1,4 @@
+import { attachDashboardLive } from './routes/dashboard-live.js';
 import { createServer, type Server } from 'node:http';
 import { createApp } from './app.js';
 import { env } from './config/env.js';
@@ -6,6 +7,7 @@ import { APP_LIMITS, LOG_MESSAGES } from './constants/index.js';
 
 const app = createApp();
 const server: Server = createServer(app);
+attachDashboardLive(server, env.dashboardServiceUrl, env.corsOrigins);
 
 let isShuttingDown = false;
 let shutdownExitCode = 0;

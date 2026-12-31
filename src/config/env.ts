@@ -33,13 +33,19 @@ const httpUrlSchema = z
     { message: 'Must be a valid http or https URL' },
   );
 
+const serviceUrl = httpUrlSchema.refine((value) => {
+  const url = new URL(value);
+  return url.pathname === '/' && !url.search && !url.hash && !url.username && !url.password;
+}, 'Provide a service origin without path or credentials');
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   SERVICE_NAME: z.string().trim().min(1).default('api-gateway'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   CORS_ORIGIN: z.string().trim().min(1).default('http://localhost:5173'),
-  IDENTITY_SERVICE_URL: httpUrlSchema.default('http://localhost:3001'),
+  DASHBOARD_SERVICE_URL: serviceUrl.default('http://127.0.0.1:3006'),
+  IDENTITY_SERVICE_URL: serviceUrl.default('http://localhost:3001'),
   PROXY_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(10_000),
 });
 
@@ -73,6 +79,7 @@ export interface EnvConfig {
   serviceName: string;
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   corsOrigins: string[];
+  dashboardServiceUrl: string;
   identityServiceUrl: string;
   proxyTimeoutMs: number;
   isDevelopment: boolean;
@@ -98,6 +105,7 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
     serviceName: parsed.data.SERVICE_NAME,
     logLevel: parsed.data.LOG_LEVEL,
     corsOrigins,
+    dashboardServiceUrl: parsed.data.DASHBOARD_SERVICE_URL,
     identityServiceUrl: parsed.data.IDENTITY_SERVICE_URL.replace(/\/+$/, ''),
     proxyTimeoutMs: parsed.data.PROXY_TIMEOUT_MS,
     isDevelopment: parsed.data.NODE_ENV === 'development',
