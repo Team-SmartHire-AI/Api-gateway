@@ -1,12 +1,12 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
-import { env } from './config/env.js';
-import { createContainer, type AppContainer } from './container.js';
-import { errorMiddleware } from './middlewares/error.middleware.js';
-import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
-import { requestLoggerMiddleware } from './middlewares/request-logger.middleware.js';
-import { createRouter } from './routes/index.js';
+import { env } from './config/env';
+import { createContainer, type AppContainer } from './container';
+import { errorMiddleware } from './middlewares/error.middleware';
+import { notFoundMiddleware } from './middlewares/not-found.middleware';
+import { requestLoggerMiddleware } from './middlewares/request-logger.middleware';
+import { createRouter } from './routes/index';
 
 export function createApp(container: AppContainer = createContainer()): Express {
   const app = express();

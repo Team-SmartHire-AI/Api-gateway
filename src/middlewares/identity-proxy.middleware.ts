@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
-import { API_ROUTES } from '../constants/index.js';
-import { createServiceProxy } from './service-proxy.js';
+import { API_ROUTES } from '../constants/index';
+import { createServiceProxy } from './service-proxy';
 
 export function createIdentityHealthProxy(targetUrl: string, timeoutMs: number): RequestHandler {
   return createServiceProxy(targetUrl, timeoutMs, (path) => {

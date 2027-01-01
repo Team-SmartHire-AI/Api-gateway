@@ -2,7 +2,7 @@
   "name": "api-gateway",
   "version": "1.0.0",
   "description": "SmartHire API Gateway service routing frontend and external requests to microservices",
-  "type": "module",
+  "type": "commonjs",
   "main": "dist/server.js",
   "engines": {
     "node": ">=22.0.0"

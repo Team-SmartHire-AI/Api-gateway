@@ -1,8 +1,5 @@
-import { createRequire } from 'node:module';
 import pino, { type Logger, type LoggerOptions } from 'pino';
-import { env } from './env.js';
-
-const require = createRequire(import.meta.url);
+import { env } from './env';
 
 function resolvePrettyTransport(): LoggerOptions['transport'] | undefined {
   if (!env.isDevelopment) {

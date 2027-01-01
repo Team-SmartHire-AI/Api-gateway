@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer, type Server } from 'node:http';
 import { test, expect } from '@playwright/test';
-import { createApp } from '../../src/app.js';
-import { createContainer } from '../../src/container.js';
-import { API_ROUTES } from '../../src/constants/index.js';
+import { createApp } from '../../src/app';
+import { createContainer } from '../../src/container';
+import { API_ROUTES } from '../../src/constants/index';
 
 async function listen(server: Server) {
   server.listen(0, '127.0.0.1');

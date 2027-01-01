@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { API_ROUTES } from '../constants/index.js';
+import { API_ROUTES } from '../constants/index';
 import {
   createIdentityAdminProxy,
   createIdentityAuthProxy,
   createIdentityHealthProxy,
-} from '../middlewares/identity-proxy.middleware.js';
+} from '../middlewares/identity-proxy.middleware';
 
 export function createIdentityRouter(target: string, timeoutMs: number): Router {
   const router = Router();

@@ -1,7 +1,7 @@
 import { Socket } from 'node:net';
 import type { Server } from 'node:http';
 import { createProxyMiddleware } from 'http-proxy-middleware';
-import { API_ROUTES } from '../constants/index.js';
+import { API_ROUTES } from '../constants/index';
 
 export function attachDashboardLive(server: Server, target: string, origins: string[]) {
   const proxy = createProxyMiddleware({

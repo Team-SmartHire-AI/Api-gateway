@@ -2,16 +2,16 @@ import type { ClientRequest, IncomingMessage } from 'node:http';
 import { Socket } from 'node:net';
 import type { Request, RequestHandler, Response } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
-import { logger } from '../config/logger.js';
+import { logger } from '../config/logger';
 import {
   ERROR_CODES,
   HTTP_HEADERS,
   HTTP_STATUS,
   LOG_MESSAGES,
   RESPONSE_MESSAGES,
-} from '../constants/index.js';
-import { sendError } from '../utils/api-response.js';
-import { getSanitizedRequestPath } from '../utils/request.util.js';
+} from '../constants/index';
+import { sendError } from '../utils/api-response';
+import { getSanitizedRequestPath } from '../utils/request.util';
 
 interface ProxyNodeError extends Error {
   code?: string;
