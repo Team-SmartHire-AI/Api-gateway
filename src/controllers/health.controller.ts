@@ -4,9 +4,9 @@ import {
   HTTP_HEADERS,
   HTTP_STATUS,
   RESPONSE_MESSAGES,
-} from '../constants/index.js';
-import type { IHealthService } from '../services/interfaces/health.service.interface.js';
-import { sendSuccess } from '../utils/api-response.js';
+} from '../constants/index';
+import type { IHealthService } from '../services/interfaces/health.service.interface';
+import { sendSuccess } from '../utils/api-response';
 
 export class HealthController {
   constructor(private readonly healthService: IHealthService) {}

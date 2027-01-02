@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
-import { HTTP_HEADERS, PUBLIC_AUTH_ROUTES } from '../constants/index.js';
-import { AppError } from '../errors/app.error.js';
-import { getSanitizedRequestPath } from '../utils/request.util.js';
+import { HTTP_HEADERS, PUBLIC_AUTH_ROUTES } from '../constants/index';
+import { AppError } from '../errors/app.error';
+import { getSanitizedRequestPath } from '../utils/request.util';
 
 export function isPublicRoute(path: string): boolean {
   const normalized = path.length > 1 ? path.replace(/\/+$/, '') : path;

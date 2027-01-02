@@ -7,15 +7,15 @@ import {
   test,
 } from '@playwright/test';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { createApp } from '../../src/app.js';
+import { createApp } from '../../src/app';
 import {
   API_ROUTES,
   ERROR_CODES,
   HTTP_HEADERS,
   HTTP_STATUS,
   RESPONSE_MESSAGES,
-} from '../../src/constants/index.js';
-import { createContainer } from '../../src/container.js';
+} from '../../src/constants/index';
+import { createContainer } from '../../src/container';
 
 async function listenOnEphemeralPort(server: Server): Promise<number> {
   await new Promise<void>((resolve) => {

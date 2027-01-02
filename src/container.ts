@@ -1,7 +1,7 @@
-import { env } from './config/env.js';
-import { HealthController } from './controllers/health.controller.js';
-import { HealthService } from './services/health.service.js';
-import type { IHealthService } from './services/interfaces/health.service.interface.js';
+import { env } from './config/env';
+import { HealthController } from './controllers/health.controller';
+import { HealthService } from './services/health.service';
+import type { IHealthService } from './services/interfaces/health.service.interface';
 
 export interface AppContainer {
   healthService: IHealthService;

@@ -1,19 +1,19 @@
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
-import { env } from './config/env.js';
-import { API_ROUTES, HTTP_STATUS } from './constants/index.js';
-import { createContainer, type AppContainer } from './container.js';
-import { requireAuthUnlessPublic } from './middlewares/auth.middleware.js';
-import { errorMiddleware } from './middlewares/error.middleware.js';
+import { env } from './config/env';
+import { API_ROUTES, HTTP_STATUS } from './constants/index';
+import { createContainer, type AppContainer } from './container';
+import { requireAuthUnlessPublic } from './middlewares/auth.middleware';
+import { errorMiddleware } from './middlewares/error.middleware';
 import {
   createIdentityAdminProxy,
   createIdentityAuthProxy,
   createIdentityHealthProxy,
-} from './middlewares/identity-proxy.middleware.js';
-import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
-import { requestLoggerMiddleware } from './middlewares/request-logger.middleware.js';
-import { createHealthRouter } from './routes/health.routes.js';
+} from './middlewares/identity-proxy.middleware';
+import { notFoundMiddleware } from './middlewares/not-found.middleware';
+import { requestLoggerMiddleware } from './middlewares/request-logger.middleware';
+import { createHealthRouter } from './routes/health.routes';
 
 export function createApp(container: AppContainer = createContainer()): Express {
   const app = express();

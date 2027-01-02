@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
-import { HTTP_STATUS } from '../../src/constants/index.js';
-import { AppError } from '../../src/errors/app.error.js';
-import { isPublicRoute, requireAuthUnlessPublic } from '../../src/middlewares/auth.middleware.js';
+import { HTTP_STATUS } from '../../src/constants/index';
+import { AppError } from '../../src/errors/app.error';
+import { isPublicRoute, requireAuthUnlessPublic } from '../../src/middlewares/auth.middleware';
 
 function createMockRequest(path: string, authorization?: string): Request {
   return {
