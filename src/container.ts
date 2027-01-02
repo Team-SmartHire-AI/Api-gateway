@@ -7,6 +7,7 @@ export interface AppContainer {
   healthService: IHealthService;
   healthController: HealthController;
   identityServiceUrl: string;
+  recruitmentServiceUrl: string;
   proxyTimeoutMs: number;
 }
 
@@ -20,6 +21,7 @@ export function createContainer(overrides: ContainerOverrides = {}): AppContaine
     healthService,
     healthController,
     identityServiceUrl: overrides.identityServiceUrl ?? env.identityServiceUrl,
+    recruitmentServiceUrl: overrides.recruitmentServiceUrl ?? env.recruitmentServiceUrl,
     proxyTimeoutMs: overrides.proxyTimeoutMs ?? env.proxyTimeoutMs,
   };
 }

@@ -20,6 +20,20 @@ interface ProxyNodeError extends Error {
 
 const timedOutRequests = new WeakSet<Request>();
 
+/**
+ * Untrusted headers that external clients must never use to spoof internal service identity.
+ */
+const STRIPPED_INTERNAL_HEADERS: readonly string[] = [
+  'x-internal-service',
+  'x-service-name',
+  'x-user-id',
+  'x-user-role',
+  'x-organization-id',
+  'x-organization-role',
+  'x-organization-permissions',
+  'x-membership-id',
+];
+
 function isTimeoutProxyError(err: ProxyNodeError): boolean {
   const code = err.code ?? '';
   const msg = err.message.toLowerCase();
@@ -48,6 +62,9 @@ function createServiceProxy(
         proxyReq.on('timeout', () => {
           timedOutRequests.add(req);
         });
+        for (const header of STRIPPED_INTERNAL_HEADERS) {
+          proxyReq.removeHeader(header);
+        }
         const requestId = res.locals['requestId'];
         if (typeof requestId === 'string' && requestId.length > 0) {
           proxyReq.setHeader(HTTP_HEADERS.REQUEST_ID, requestId);
@@ -122,4 +139,30 @@ export function createIdentityAuthProxy(targetUrl: string, timeoutMs: number): R
 
 export function createIdentityAdminProxy(targetUrl: string, timeoutMs: number): RequestHandler {
   return createServiceProxy(targetUrl, timeoutMs, (path) => `${API_ROUTES.ADMIN_PREFIX}${path}`);
+}
+
+export function createIdentityOrganizationProxy(
+  targetUrl: string,
+  timeoutMs: number,
+): RequestHandler {
+  return createServiceProxy(
+    targetUrl,
+    timeoutMs,
+    (path) => `${API_ROUTES.ORGANIZATION_PREFIX}${path}`,
+  );
+}
+
+export function createIdentityOrganizationsProxy(
+  targetUrl: string,
+  timeoutMs: number,
+): RequestHandler {
+  return createServiceProxy(targetUrl, timeoutMs, (_path, req) => req.originalUrl);
+}
+
+export function createRecruitmentHealthProxy(targetUrl: string, timeoutMs: number): RequestHandler {
+  return createServiceProxy(targetUrl, timeoutMs, (path) => {
+    const queryIndex = path.indexOf('?');
+    const query = queryIndex >= 0 ? path.slice(queryIndex) : '';
+    return `${API_ROUTES.HEALTH}${query}`;
+  });
 }

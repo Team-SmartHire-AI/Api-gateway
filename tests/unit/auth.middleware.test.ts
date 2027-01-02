@@ -31,6 +31,13 @@ describe('auth.middleware', () => {
     expect(isPublicRoute('/api/v1/admin/login')).toBe(true);
     expect(isPublicRoute('/api/v1/admin/companies')).toBe(false);
     expect(isPublicRoute('/api/v1/admin/profile')).toBe(false);
+    expect(isPublicRoute('/api/v1/organization/profile')).toBe(false);
+    expect(isPublicRoute('/api/v1/organizations/org-1/permissions')).toBe(false);
+    expect(isPublicRoute('/api/v1/organizations/org-1/me/permissions')).toBe(false);
+    expect(isPublicRoute('/api/v1/organizations/org-1/roles')).toBe(false);
+    expect(isPublicRoute('/api/v1/organizations/org-1/roles/assignable')).toBe(false);
+    expect(isPublicRoute('/api/v1/organizations/org-1/members')).toBe(false);
+    expect(isPublicRoute('/internal/v1/organizations/authorize')).toBe(false);
     expect(isPublicRoute('/api/v1/identity/health')).toBe(true);
     expect(isPublicRoute('/api/v1/auth/me')).toBe(false);
     expect(isPublicRoute('/api/v1/users')).toBe(false);

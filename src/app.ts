@@ -2,7 +2,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
-import { API_ROUTES, HTTP_STATUS } from './constants/index.js';
+import { API_ROUTES, HTTP_STATUS, IDENTITY_ORGANIZATION_RBAC_ROUTES } from './constants/index.js';
 import { createContainer, type AppContainer } from './container.js';
 import { requireAuthUnlessPublic } from './middlewares/auth.middleware.js';
 import { errorMiddleware } from './middlewares/error.middleware.js';
@@ -10,6 +10,9 @@ import {
   createIdentityAdminProxy,
   createIdentityAuthProxy,
   createIdentityHealthProxy,
+  createIdentityOrganizationProxy,
+  createIdentityOrganizationsProxy,
+  createRecruitmentHealthProxy,
 } from './middlewares/identity-proxy.middleware.js';
 import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
 import { requestLoggerMiddleware } from './middlewares/request-logger.middleware.js';
@@ -36,10 +39,17 @@ export function createApp(container: AppContainer = createContainer()): Express 
 
   app.use(API_ROUTES.HEALTH, createHealthRouter(container.healthController));
 
+  // Explicitly block any internal service namespaces from public access.
+  app.use([API_ROUTES.INTERNAL_PREFIX, API_ROUTES.API_INTERNAL_PREFIX], notFoundMiddleware);
+
   // Proxy routes must run before any body parser so request streams, headers, and malformed bodies forward intact.
   app.use(
     API_ROUTES.IDENTITY_HEALTH,
     createIdentityHealthProxy(container.identityServiceUrl, container.proxyTimeoutMs),
+  );
+  app.use(
+    API_ROUTES.RECRUITMENT_HEALTH,
+    createRecruitmentHealthProxy(container.recruitmentServiceUrl, container.proxyTimeoutMs),
   );
   app.use(
     API_ROUTES.AUTH_PREFIX,
@@ -51,6 +61,24 @@ export function createApp(container: AppContainer = createContainer()): Express 
     requireAuthUnlessPublic,
     createIdentityAdminProxy(container.identityServiceUrl, container.proxyTimeoutMs),
   );
+  app.use(
+    API_ROUTES.ORGANIZATION_PREFIX,
+    requireAuthUnlessPublic,
+    createIdentityOrganizationProxy(container.identityServiceUrl, container.proxyTimeoutMs),
+  );
+
+  // Match only Identity Service's explicit organization RBAC routes so shared-prefix
+  // recruitment routes (e.g., /:organizationId/jobs) never collide.
+  const identityOrgRbacProxy = createIdentityOrganizationsProxy(
+    container.identityServiceUrl,
+    container.proxyTimeoutMs,
+  );
+  const organizationsRouter = express.Router();
+  organizationsRouter.use(requireAuthUnlessPublic);
+  for (const routePattern of IDENTITY_ORGANIZATION_RBAC_ROUTES) {
+    organizationsRouter.all(routePattern, identityOrgRbacProxy);
+  }
+  app.use(API_ROUTES.ORGANIZATIONS_PREFIX, organizationsRouter);
 
   app.use(API_ROUTES.API_V1_PREFIX, requireAuthUnlessPublic);
 

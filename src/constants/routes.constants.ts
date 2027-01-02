@@ -4,8 +4,29 @@ export const API_ROUTES = {
   API_V1_PREFIX: '/api/v1',
   AUTH_PREFIX: '/api/v1/auth',
   ADMIN_PREFIX: '/api/v1/admin',
+  ORGANIZATION_PREFIX: '/api/v1/organization',
+  ORGANIZATIONS_PREFIX: '/api/v1/organizations',
   IDENTITY_HEALTH: '/api/v1/identity/health',
+  RECRUITMENT_HEALTH: '/api/v1/recruitment/health',
+  INTERNAL_PREFIX: '/internal',
+  API_INTERNAL_PREFIX: '/api/v1/internal',
 } as const;
+
+/**
+ * Exact Identity Service organization RBAC sub-paths under /api/v1/organizations.
+ * Scoped explicitly so future Recruitment Service routes (e.g., /:organizationId/jobs)
+ * never collide or accidentally forward to Identity Service.
+ */
+export const IDENTITY_ORGANIZATION_RBAC_ROUTES = [
+  '/:organizationId/permissions',
+  '/:organizationId/me/permissions',
+  '/:organizationId/roles/assignable',
+  '/:organizationId/roles',
+  '/:organizationId/roles/:roleId',
+  '/:organizationId/members',
+  '/:organizationId/members/:membershipId/role',
+  '/:organizationId/members/:membershipId',
+] as const;
 
 export const PUBLIC_AUTH_ROUTES: readonly string[] = [
   `${API_ROUTES.ADMIN_PREFIX}/login`,

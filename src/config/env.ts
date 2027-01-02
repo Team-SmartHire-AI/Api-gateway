@@ -40,6 +40,7 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   CORS_ORIGIN: z.string().trim().min(1).default('http://localhost:5173'),
   IDENTITY_SERVICE_URL: httpUrlSchema.default('http://localhost:3001'),
+  RECRUITMENT_SERVICE_URL: httpUrlSchema.default('http://localhost:3002'),
   PROXY_TIMEOUT_MS: z.coerce.number().int().min(100).max(120_000).default(10_000),
 });
 
@@ -74,6 +75,7 @@ export interface EnvConfig {
   logLevel: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
   corsOrigins: string[];
   identityServiceUrl: string;
+  recruitmentServiceUrl: string;
   proxyTimeoutMs: number;
   isDevelopment: boolean;
   isTest: boolean;
@@ -99,6 +101,7 @@ export function parseEnv(rawEnv: NodeJS.ProcessEnv = process.env): EnvConfig {
     logLevel: parsed.data.LOG_LEVEL,
     corsOrigins,
     identityServiceUrl: parsed.data.IDENTITY_SERVICE_URL.replace(/\/+$/, ''),
+    recruitmentServiceUrl: parsed.data.RECRUITMENT_SERVICE_URL.replace(/\/+$/, ''),
     proxyTimeoutMs: parsed.data.PROXY_TIMEOUT_MS,
     isDevelopment: parsed.data.NODE_ENV === 'development',
     isTest: parsed.data.NODE_ENV === 'test',
