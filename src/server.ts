@@ -7,7 +7,7 @@ import { APP_LIMITS, LOG_MESSAGES } from './constants/index';
 
 const app = createApp();
 const server: Server = createServer(app);
-attachDashboardLive(server, env.dashboardServiceUrl, env.corsOrigins);
+const closeDashboardLive = attachDashboardLive(server, env.dashboardServiceUrl, env.corsOrigins);
 
 let isShuttingDown = false;
 let shutdownExitCode = 0;
@@ -38,6 +38,7 @@ function gracefulShutdown(signal: string, exitCode = 0): void {
 
   forceExitTimer.unref();
 
+  closeDashboardLive();
   server.close((err) => {
     clearTimeout(forceExitTimer);
     if (err) {

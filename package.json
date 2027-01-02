@@ -19,6 +19,7 @@
     "test": "vitest run && playwright test",
     "test:unit": "vitest run",
     "test:integration": "playwright test",
+    "test:dashboard": "node --test tests/e2e/dashboard.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
   },

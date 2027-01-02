@@ -110,3 +110,9 @@ The gateway proxies authenticated GET requests for `/api/v1/candidate/dashboard`
 to `DASHBOARD_SERVICE_URL` (default `http://127.0.0.1:3006`). The client bearer
 token and request ID are forwarded. Cookies and query parameters are omitted.
 Dashboard-service owns Identity verification, composition and the read model.
+
+### Dashboard authorization and shutdown checks
+
+Run `npm run build` in the sibling Identity-service, Dashboard-service and Api-gateway checkouts, then run `npm run test:dashboard` in Api-gateway. The suite starts loopback servers on ephemeral ports. It uses real token signing, verification, account authorization and forwarding with isolated account and read-model fixtures. It does not need production credentials.
+
+HTTP and WebSocket access require an active candidate. Dashboard checks the session with Identity before reading data or subscribing a socket. Unauthenticated sockets time out after seven seconds. On shutdown the gateway stops accepting upgrades, sends close code 1001 to connected clients and bounds cleanup to two seconds.
